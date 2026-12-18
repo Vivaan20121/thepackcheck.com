@@ -1201,6 +1201,65 @@ window.PACKCHECK_COUNTRIES = [
   window.PackCheck = { createGlobe, normalize, outlinesReady, countryOf, isCoastal };
 
   /* ======================================================================
+     Install as an app (iPad, Mac, Windows, Android)
+     ====================================================================== */
+  (function setUpApp() {
+    // Offline support + installability (needs https or localhost, not file://)
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+
+    const btn = document.getElementById("installBtn");
+    const tip = document.getElementById("installTip");
+    const tipText = document.getElementById("installTipText");
+    if (!btn || !tip) return;
+
+    const installed =
+      window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (installed) return; // already running as an app
+
+    const ua = navigator.userAgent;
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isMacSafari = !isIOS && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+    let deferred = null;
+
+    const showTip = (html) => {
+      tipText.innerHTML = html;
+      tip.hidden = false;
+    };
+    document.getElementById("installTipClose").addEventListener("click", () => (tip.hidden = true));
+
+    // Chrome / Edge on Windows, Mac and Android: real one-click install
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferred = e;
+      btn.hidden = false;
+    });
+    window.addEventListener("appinstalled", () => {
+      btn.hidden = true;
+      tip.hidden = true;
+    });
+
+    // Safari has no install prompt, so show how to do it by hand
+    if (isIOS || isMacSafari) btn.hidden = false;
+
+    btn.addEventListener("click", async () => {
+      if (deferred) {
+        deferred.prompt();
+        await deferred.userChoice.catch(() => {});
+        deferred = null;
+        btn.hidden = true;
+      } else if (isIOS) {
+        showTip("Tap the <b>Share</b> button <span aria-hidden=\"true\">⬆︎</span>, then <b>Add to Home Screen</b>.");
+      } else if (isMacSafari) {
+        showTip("In the menu bar choose <b>File → Add to Dock</b>.");
+      } else {
+        showTip("Open this site in <b>Chrome</b> or <b>Edge</b> and choose <b>Install PackCheck</b> from the address bar.");
+      }
+    });
+  })();
+
+  /* ======================================================================
      Home page: search → fly → open destination page
      ====================================================================== */
   const form = document.getElementById("destForm");
