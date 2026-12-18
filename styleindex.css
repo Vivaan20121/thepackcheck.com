@@ -120,27 +120,6 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  display: inline-flex;
-  align-items: center;
-  font-family: "Inter", system-ui, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  color: var(--text);
-  padding: 0.55em 1.1em;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
 }
 
 /* ---------- Buttons ---------- */
@@ -171,6 +150,7 @@ body {
 .btn--ghost {
   color: var(--muted);
   border-color: var(--line);
+  background: transparent; /* <button> elements otherwise get the browser's white fill */
 }
 
 .btn--ghost:hover {
@@ -881,4 +861,404 @@ body.is-leaving main {
   .btn {
     font-size: 15px;
   }
+}
+
+/* ======================================================================
+   Installed app
+   ====================================================================== */
+
+/* Keep the navbar clear of the notch / status bar when installed on iPad or iPhone.
+   env() is 0 everywhere else, so desktop spacing is unchanged. */
+.navbar {
+  padding-top: calc(20px + env(safe-area-inset-top));
+  padding-left: calc(20px + env(safe-area-inset-left));
+  padding-right: calc(20px + env(safe-area-inset-right));
+}
+
+.navbar.scrolled {
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+
+@media (min-width: 768px) {
+  .navbar {
+    padding-top: calc(24px + env(safe-area-inset-top));
+    padding-left: calc(48px + env(safe-area-inset-left));
+    padding-right: calc(48px + env(safe-area-inset-right));
+  }
+
+  .navbar.scrolled {
+    padding-top: calc(14px + env(safe-area-inset-top));
+  }
+}
+
+/* Hide the install button on small phones to save space – the tip still works on tablets */
+@media (max-width: 420px) {
+  .install-btn {
+    display: none;
+  }
+}
+
+.install-tip {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(92vw, 460px);
+  padding: 14px 16px 14px 20px;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  background: rgba(10, 26, 38, 0.92);
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: page-in 0.3s ease backwards;
+}
+
+.install-tip[hidden] {
+  display: none;
+}
+
+.install-tip p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.install-tip b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Feel like an app when installed: no accidental text selection outside inputs */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 28px 20px calc(28px + env(safe-area-inset-bottom));
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  color: var(--muted);
+}
+
+/* ======================================================================
+   Money: exchange rate, card vs cash
+   ====================================================================== */
+.fx-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fx-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fx-field select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: rgba(232, 241, 242, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  outline: none;
+  color-scheme: dark;
+  text-overflow: ellipsis;
+}
+
+.fx-field select:focus,
+.fx-amount input:focus,
+.fx-fee input:focus {
+  border-color: rgba(94, 234, 212, 0.6);
+}
+
+.fx-rate {
+  margin: 16px 0 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.fx-rate b {
+  display: block;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-rate span {
+  font-size: 14px;
+}
+
+.fx-amount {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fx-amount-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fx-amount input,
+.fx-fee input {
+  font: inherit;
+  color: var(--text);
+  background: rgba(232, 241, 242, 0.04);
+  border: 1px solid var(--line);
+  outline: none;
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-amount input {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+.fx-amount-input > span {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fx-sub {
+  margin: 12px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fx-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.fx-opt {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(232, 241, 242, 0.03);
+}
+
+.fx-opt b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.fx-opt small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.fx-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 16px;
+  background: rgba(232, 241, 242, 0.06);
+}
+
+.fx-result {
+  text-align: right;
+}
+
+.fx-opt strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-opt--mid {
+  align-items: center;
+  border-style: dashed;
+}
+
+.fx-opt--mid strong {
+  color: var(--muted);
+}
+
+.fx-opt--best {
+  border-color: rgba(94, 234, 212, 0.55);
+  background: rgba(94, 234, 212, 0.06);
+}
+
+.fx-opt--best strong {
+  color: var(--accent);
+}
+
+.fx-opt--bad {
+  border-color: rgba(240, 118, 107, 0.45);
+  background: rgba(240, 118, 107, 0.05);
+}
+
+.fx-opt--bad strong {
+  color: #f59a90;
+}
+
+.fx-badge {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  color: #04211f;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+
+.fx-fee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fx-fee input {
+  width: 64px;
+  padding: 4px 8px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.fx-h3 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fx-prices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.fx-prices li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  background: rgba(232, 241, 242, 0.04);
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-prices span {
+  color: var(--muted);
+}
+
+.fx-prices b {
+  font-weight: 600;
+}
+
+.fx-tips {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.fx-tips b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.fx-source {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fx-source a {
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .fx-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fx-opt {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .fx-result {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+.fx-amount {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fx-prices {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.fx-prices b,
+.fx-prices span {
+  white-space: nowrap;
 }
