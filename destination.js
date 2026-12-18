@@ -96,7 +96,7 @@
       return;
     }
     if (s < today) {
-      err.textContent = "Your trip can't start in the past. dont do dat bud";
+      err.textContent = "Your trip can't start in the past.";
       return;
     }
     if (e < s) {
@@ -470,7 +470,7 @@
     const notDesert = wetFc || (cl && cl.wetShare >= 0.1);
     if (warmTropics && notDesert) {
       alerts.push({ level: "info", icon: "🦟", title: "Dengue and other mosquito-borne illness", text: "Common in warm tropical areas, often year-round and in cities too. Mosquitoes that spread dengue bite in the daytime." });
-      add("Dengue risk", "Insect repellent (DEET 20%+ or picaridin)", "Long sleeves and trousers", "prophylactic medications if recommended by a travel clinic");
+      add("Dengue risk", "Insect repellent (DEET 20%+ or picaridin)", "Long sleeves and trousers");
     }
     if (malaria || YELLOW_FEVER.has(cid) || (warmTropics && notDesert)) {
       add("Mosquito-borne illness", "Anti-itch cream");
@@ -648,6 +648,246 @@
   $("packInput").addEventListener("input", () => ($("packError").textContent = ""));
 
   /* ======================================================================
+     Money: today's exchange rate, and card vs cash
+     Rates: fawazahmed0 exchange-api (free, public domain, daily) on jsDelivr,
+     with its own mirror and ExchangeRate-API's open endpoint as backups.
+     Fees are typical figures the user can change – estimates, not quotes.
+     ====================================================================== */
+  const FX_MAPS = {"byA2":{"AD":"EUR","AE":"AED","AF":"AFN","AG":"XCD","AI":"XCD","AL":"ALL","AM":"AMD","AN":"ANG","AO":"AOA","AQ":"USD","AR":"ARS","AS":"USD","AT":"EUR","AU":"AUD","AW":"AWG","AX":"EUR","AZ":"AZN","BA":"BAM","BB":"BBD","BD":"BDT","BE":"EUR","BF":"XOF","BG":"EUR","BH":"BHD","BI":"BIF","BJ":"XOF","BL":"EUR","BM":"BMD","BN":"BND","BO":"BOB","BQ":"USD","BR":"BRL","BS":"BSD","BT":"BTN","BV":"NOK","BW":"BWP","BY":"BYN","BZ":"BZD","CA":"CAD","CC":"AUD","CD":"CDF","CF":"XAF","CG":"XAF","CH":"CHF","CI":"XOF","CK":"NZD","CL":"CLP","CM":"XAF","CN":"CNY","CO":"COP","CR":"CRC","CU":"CUP","CV":"CVE","CW":"XCG","CX":"AUD","CY":"EUR","CZ":"CZK","DE":"EUR","DJ":"DJF","DK":"DKK","DM":"XCD","DO":"DOP","DZ":"DZD","EC":"USD","EE":"EUR","EG":"EGP","EH":"MAD","ER":"ERN","ES":"EUR","ET":"ETB","FI":"EUR","FJ":"FJD","FK":"FKP","FM":"USD","FO":"DKK","FR":"EUR","GA":"XAF","GB":"GBP","GD":"XCD","GE":"GEL","GF":"EUR","GG":"GBP","GH":"GHS","GI":"GIP","GL":"DKK","GM":"GMD","GN":"GNF","GP":"EUR","GQ":"XAF","GR":"EUR","GS":"FKP","GT":"GTQ","GU":"USD","GW":"XOF","GY":"GYD","HK":"HKD","HM":"AUD","HN":"HNL","HR":"EUR","HT":"HTG","HU":"HUF","ID":"IDR","IE":"EUR","IL":"ILS","IM":"GBP","IN":"INR","IO":"USD","IQ":"IQD","IR":"IRR","IS":"ISK","IT":"EUR","JE":"GBP","JM":"JMD","JO":"JOD","JP":"JPY","KE":"KES","KG":"KGS","KH":"KHR","KI":"AUD","KM":"KMF","KN":"XCD","KP":"KPW","KR":"KRW","KW":"KWD","KY":"KYD","KZ":"KZT","LA":"LAK","LB":"LBP","LC":"XCD","LI":"CHF","LK":"LKR","LR":"LRD","LS":"LSL","LT":"EUR","LU":"EUR","LV":"EUR","LY":"LYD","MA":"MAD","MC":"EUR","MD":"MDL","ME":"EUR","MF":"EUR","MG":"MGA","MH":"USD","MK":"MKD","ML":"XOF","MM":"MMK","MN":"MNT","MO":"MOP","MP":"USD","MQ":"EUR","MR":"MRU","MS":"XCD","MT":"EUR","MU":"MUR","MV":"MVR","MW":"MWK","MX":"MXN","MY":"MYR","MZ":"MZN","NA":"NAD","NC":"XPF","NE":"XOF","NF":"AUD","NG":"NGN","NI":"NIO","NL":"EUR","NO":"NOK","NP":"NPR","NR":"AUD","NU":"NZD","NZ":"NZD","OM":"OMR","PA":"USD","PE":"PEN","PF":"XPF","PG":"PGK","PH":"PHP","PK":"PKR","PL":"PLN","PM":"EUR","PN":"NZD","PR":"USD","PS":"ILS","PT":"EUR","PW":"USD","PY":"PYG","QA":"QAR","RE":"EUR","RO":"RON","RS":"RSD","RU":"RUB","RW":"RWF","SA":"SAR","SB":"SBD","SC":"SCR","SD":"SDG","SE":"SEK","SG":"SGD","SH":"SHP","SI":"EUR","SJ":"NOK","SK":"EUR","SL":"SLE","SM":"EUR","SN":"XOF","SO":"SOS","SR":"SRD","SS":"SSP","ST":"STN","SV":"USD","SX":"XCG","SY":"SYP","SZ":"SZL","TC":"USD","TD":"XAF","TF":"EUR","TG":"XOF","TH":"THB","TJ":"TJS","TK":"NZD","TL":"USD","TM":"TMT","TN":"TND","TO":"TOP","TR":"TRY","TT":"TTD","TV":"AUD","TW":"TWD","TZ":"TZS","UA":"UAH","UG":"UGX","UM":"USD","US":"USD","UY":"UYU","UZ":"UZS","VA":"EUR","VC":"XCD","VE":"VES","VG":"USD","VI":"USD","VN":"VND","VU":"VUV","WF":"XPF","WS":"WST","XK":"EUR","YE":"YER","YT":"EUR","ZA":"ZAR","ZM":"ZMW","ZW":"USD"},"byNum":{"4":"AFN","8":"ALL","10":"USD","12":"DZD","16":"USD","20":"EUR","24":"AOA","28":"XCD","31":"AZN","32":"ARS","36":"AUD","40":"EUR","44":"BSD","48":"BHD","50":"BDT","51":"AMD","52":"BBD","56":"EUR","60":"BMD","64":"BTN","68":"BOB","70":"BAM","72":"BWP","74":"NOK","76":"BRL","84":"BZD","86":"USD","90":"SBD","92":"USD","96":"BND","100":"EUR","104":"MMK","108":"BIF","112":"BYN","116":"KHR","120":"XAF","124":"CAD","132":"CVE","136":"KYD","140":"XAF","144":"LKR","148":"XAF","152":"CLP","156":"CNY","158":"TWD","162":"AUD","166":"AUD","170":"COP","174":"KMF","175":"EUR","178":"XAF","180":"CDF","184":"NZD","188":"CRC","191":"EUR","192":"CUP","196":"EUR","203":"CZK","204":"XOF","208":"DKK","212":"XCD","214":"DOP","218":"USD","222":"USD","226":"XAF","231":"ETB","232":"ERN","233":"EUR","234":"DKK","238":"FKP","239":"FKP","242":"FJD","246":"EUR","248":"EUR","250":"EUR","254":"EUR","258":"XPF","260":"EUR","262":"DJF","266":"XAF","268":"GEL","270":"GMD","275":"ILS","276":"EUR","288":"GHS","292":"GIP","296":"AUD","300":"EUR","304":"DKK","308":"XCD","312":"EUR","316":"USD","320":"GTQ","324":"GNF","328":"GYD","332":"HTG","334":"AUD","336":"EUR","340":"HNL","344":"HKD","348":"HUF","352":"ISK","356":"INR","360":"IDR","364":"IRR","368":"IQD","372":"EUR","376":"ILS","380":"EUR","384":"XOF","388":"JMD","392":"JPY","398":"KZT","400":"JOD","404":"KES","408":"KPW","410":"KRW","414":"KWD","417":"KGS","418":"LAK","422":"LBP","426":"LSL","428":"EUR","430":"LRD","434":"LYD","438":"CHF","440":"EUR","442":"EUR","446":"MOP","450":"MGA","454":"MWK","458":"MYR","462":"MVR","466":"XOF","470":"EUR","474":"EUR","478":"MRU","480":"MUR","484":"MXN","492":"EUR","496":"MNT","498":"MDL","499":"EUR","500":"XCD","504":"MAD","508":"MZN","512":"OMR","516":"NAD","520":"AUD","524":"NPR","528":"EUR","531":"XCG","533":"AWG","534":"XCG","535":"USD","540":"XPF","548":"VUV","554":"NZD","558":"NIO","562":"XOF","566":"NGN","570":"NZD","574":"AUD","578":"NOK","580":"USD","581":"USD","583":"USD","584":"USD","585":"USD","586":"PKR","591":"USD","598":"PGK","600":"PYG","604":"PEN","608":"PHP","612":"NZD","616":"PLN","620":"EUR","624":"XOF","626":"USD","630":"USD","634":"QAR","638":"EUR","642":"RON","643":"RUB","646":"RWF","652":"EUR","654":"SHP","659":"XCD","660":"XCD","662":"XCD","663":"EUR","666":"EUR","670":"XCD","674":"EUR","678":"STN","682":"SAR","686":"XOF","688":"RSD","690":"SCR","694":"SLE","702":"SGD","703":"EUR","704":"VND","705":"EUR","706":"SOS","710":"ZAR","716":"USD","724":"EUR","728":"SSP","729":"SDG","732":"MAD","740":"SRD","744":"NOK","748":"SZL","752":"SEK","756":"CHF","760":"SYP","762":"TJS","764":"THB","768":"XOF","772":"NZD","776":"TOP","780":"TTD","784":"AED","788":"TND","792":"TRY","795":"TMT","796":"USD","798":"AUD","800":"UGX","804":"UAH","807":"MKD","818":"EGP","826":"GBP","831":"GBP","832":"GBP","833":"GBP","834":"TZS","840":"USD","850":"USD","854":"XOF","858":"UYU","860":"UZS","862":"VES","876":"XPF","882":"WST","887":"YER","894":"ZMW","983":"EUR"}};
+  const FX_CURRENCIES = [...new Set(Object.values(FX_MAPS.byA2))].filter((c) => /^[A-Z]{3}$/.test(c));
+
+  const curName = (() => {
+    let dn = null;
+    try { dn = new Intl.DisplayNames(undefined, { type: "currency" }); } catch { /* old browser */ }
+    return (c) => { try { return (dn && dn.of(c)) || c; } catch { return c; } };
+  })();
+
+  function homeCurrencyGuess() {
+    const saved = store.get("packcheck:home-currency");
+    if (saved && FX_CURRENCIES.includes(saved)) return saved;
+    for (const lang of navigator.languages || [navigator.language]) {
+      const region = (lang || "").split("-")[1];
+      const cur = region && FX_MAPS.byA2[region.toUpperCase()];
+      if (cur) return cur;
+    }
+    if ((Intl.DateTimeFormat().resolvedOptions().timeZone || "") === "Asia/Singapore") return "SGD";
+    return "USD";
+  }
+
+  const fxFees = Object.assign(
+    { card: 3, changer: 1, airport: 6, dcc: 5 },
+    store.get("packcheck:fx-fees") || {}
+  );
+  const fxState = { home: homeCurrencyGuess(), local: null, rate: null, date: null, source: null, amount: null };
+  const fxCache = new Map();
+
+  // A bare "$" is ambiguous (S$, A$, HK$…), so give dollar currencies a clear prefix
+  const DOLLAR_PREFIX = { USD: "US$", SGD: "S$", AUD: "A$", CAD: "C$", NZD: "NZ$", HKD: "HK$", TWD: "NT$", MXN: "MX$", BND: "B$", FJD: "FJ$", JMD: "J$", TTD: "TT$", BSD: "B$", BBD: "Bds$", XCD: "EC$", BZD: "BZ$", LRD: "L$", NAD: "N$", SBD: "SI$", GYD: "G$", SRD: "Sr$", KYD: "CI$", BMD: "BD$" };
+  const money = (v, cur, opts = {}) => {
+    const abs = Math.abs(v);
+    const digits = opts.digits ?? (abs >= 10 ? 0 : 2);
+    try {
+      const parts = new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: digits, minimumFractionDigits: 0 }).formatToParts(v);
+      return parts.map((p) => (p.type === "currency" && p.value === "$" && DOLLAR_PREFIX[cur] ? DOLLAR_PREFIX[cur] : p.value)).join("");
+    } catch {
+      return `${Math.round(v).toLocaleString()} ${cur}`;
+    }
+  };
+
+  /** Local units per 1 unit of home currency */
+  async function fetchRates(home) {
+    if (fxCache.has(home)) return fxCache.get(home);
+    const h = home.toLowerCase();
+    const tries = [
+      async () => {
+        const d = await getJSON(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${h}.min.json`);
+        return { rates: d[h], date: d.date, source: { name: "fawazahmed0 exchange-api", url: "https://github.com/fawazahmed0/exchange-api" }, lower: true };
+      },
+      async () => {
+        const d = await getJSON(`https://latest.currency-api.pages.dev/v1/currencies/${h}.min.json`);
+        return { rates: d[h], date: d.date, source: { name: "fawazahmed0 exchange-api", url: "https://github.com/fawazahmed0/exchange-api" }, lower: true };
+      },
+      async () => {
+        const d = await getJSON(`https://open.er-api.com/v6/latest/${home}`);
+        if (d.result !== "success") throw new Error("er-api");
+        return { rates: d.rates, date: (d.time_last_update_utc || "").slice(5, 16), source: { name: "Rates By Exchange Rate API", url: "https://www.exchangerate-api.com" }, lower: false };
+      },
+    ];
+    for (const t of tries) {
+      try {
+        const r = await t();
+        if (r.rates && typeof r.rates === "object") {
+          fxCache.set(home, r);
+          return r;
+        }
+      } catch { /* try the next source */ }
+    }
+    throw new Error("no rates");
+  }
+
+  function fillSelect(sel, value) {
+    const opts = FX_CURRENCIES
+      .map((c) => [c, curName(c)])
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([c, n]) => `<option value="${c}" ${c === value ? "selected" : ""}>${esc(n)} (${c})</option>`)
+      .join("");
+    sel.innerHTML = opts;
+  }
+
+  function niceAmount(home) {
+    // A sensible default "spending money" figure: ~500 USD worth, rounded
+    const usdish = { JPY: 50000, KRW: 500000, INR: 40000, IDR: 8000000, VND: 12000000 }[home];
+    return usdish || 500;
+  }
+
+  async function updateFx() {
+    const rateEl = $("fxRate");
+    const body = $("fxBody");
+    $("fxError").textContent = "";
+    const { home, local } = fxState;
+    $("fxAmountCur").textContent = home;
+
+    if (!local) {
+      rateEl.textContent = "Couldn't tell the local currency. Pick it above.";
+      body.hidden = true;
+      return;
+    }
+    if (home === local) {
+      rateEl.innerHTML = `<b>Same currency as home.</b> No exchange needed. Just check your card works here and whether it charges overseas fees.`;
+      body.hidden = true;
+      $("fxSource").textContent = "";
+      $("fxDate").textContent = "";
+      return;
+    }
+
+    rateEl.textContent = "Getting today's exchange rate…";
+    try {
+      const r = await fetchRates(home);
+      const rate = r.rates[r.lower ? local.toLowerCase() : local];
+      if (!rate) throw new Error("missing");
+      Object.assign(fxState, { rate, date: r.date, source: r.source });
+    } catch {
+      rateEl.textContent = "";
+      body.hidden = true;
+      $("fxError").textContent = `Couldn't get a rate for ${home} to ${local} right now. Check your connection and try again.`;
+      return;
+    }
+    if (fxState.home !== home || fxState.local !== local) return; // changed while loading
+    renderFx();
+  }
+
+  function renderFx() {
+    const { home, local, rate, date, source } = fxState;
+    const inv = 1 / rate;
+    // Show the reverse rate for a round local amount (e.g. 10,000 VND), so tiny numbers stay readable
+    const unitLocal = rate >= 10 ? 10 ** Math.round(Math.log10(rate)) : 1;
+    $("fxRate").innerHTML = `
+      <b>${money(1, home, { digits: 0 })} = ${money(rate, local, { digits: rate >= 100 ? 0 : 2 })}</b>
+      <span>${money(unitLocal, local, { digits: 0 })} = ${money(unitLocal * inv, home, { digits: 2 })}</span>`;
+    let when = date || "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(when)) {
+      when = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(when + "T00:00:00Z"));
+    }
+    $("fxDate").textContent = when ? `Rate for ${when}` : "";
+    $("fxSource").innerHTML = `Mid-market rate from <a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.name)}</a>, updated daily. Fees are typical estimates, not quotes.`;
+    $("fxBody").hidden = false;
+
+    const input = $("fxAmount");
+    if (fxState.amount == null || fxState.amountCur !== home) {
+      fxState.amount = niceAmount(home);
+      fxState.amountCur = home;
+    }
+    if (document.activeElement !== input) input.value = fxState.amount;
+    renderFxOptions();
+
+    // Price guide: round local amounts → home money
+    const steps = [1, 5, 10, 50, 100].map((m) => m * unitLocal);
+    $("fxPrices").innerHTML = steps
+      .map((l) => `<li><span>${money(l, local, { digits: 0 })}</span><b>≈ ${money(l * inv, home, { digits: l * inv < 10 ? 2 : 0 })}</b></li>`)
+      .join("");
+
+    $("fxTips").innerHTML = [
+      `<b>Card machine or ATM asks "${local} or ${home}"?</b> Choose ${local}. Paying in ${home} lets the merchant's bank set the rate, which usually costs more.`,
+      `<b>Cash:</b> change only a little at the airport. Money changers in town usually give a better rate.`,
+      `<b>ATMs:</b> local machines may add a flat fee, so take out larger amounts less often.`,
+    ].map((t) => `<li>${t}</li>`).join("");
+  }
+
+  function renderFxOptions() {
+    const { home, local, rate } = fxState;
+    const A = Math.max(0, Number(fxState.amount) || 0);
+    const opts = [
+      { key: "card", icon: "💳", title: "Card, paying in " + local, note: "Your bank's overseas fee. 0% on no-fee travel cards.", get: (f) => (A * rate) / (1 + f) },
+      { key: "changer", icon: "💵", title: "Cash from a money changer in town", note: "Typical margin over the mid-market rate.", get: (f) => A * rate * (1 - f) },
+      { key: "airport", icon: "🛫", title: "Cash at an airport kiosk", note: "Airport counters usually charge the most.", get: (f) => A * rate * (1 - f) },
+      { key: "dcc", icon: "⚠", title: "Card, paying in " + home + " at the till", note: "Extra markup on top of your card's fee. Avoid this.", get: (f) => (A * rate) / (1 + f + fxFees.card / 100) },
+    ];
+    const vals = opts.map((o) => o.get(fxFees[o.key] / 100));
+    const best = Math.max(...vals);
+    const mid = A * rate;
+    $("fxOptions").innerHTML = `
+      <li class="fx-opt fx-opt--mid">
+        <span class="fx-icon" aria-hidden="true">＝</span>
+        <div><b>Mid-market rate (no fees)</b><small>The baseline. You won't usually get this exact rate.</small></div>
+        <strong>${money(mid, local)}</strong>
+      </li>` + opts.map((o, i) => {
+        const v = vals[i];
+        const lostHome = A - v / rate;
+        const isBest = A > 0 && v === best;
+        return `<li class="fx-opt ${isBest ? "fx-opt--best" : ""} ${o.key === "dcc" ? "fx-opt--bad" : ""}">
+          <span class="fx-icon" aria-hidden="true">${o.icon}</span>
+          <div>
+            <b>${esc(o.title)}${isBest ? ' <em class="fx-badge">Best</em>' : ""}</b>
+            <small>${esc(o.note)}</small>
+            <label class="fx-fee">
+              <span>${o.key === "dcc" ? "Extra markup" : o.key === "card" ? "Card fee" : "Margin"}</span>
+              <input type="number" min="0" max="30" step="0.1" inputmode="decimal" value="${fxFees[o.key]}" data-fee="${o.key}" aria-label="${esc(o.title)} percent">
+              <span>%</span>
+            </label>
+          </div>
+          <div class="fx-result">
+            <strong>${money(v, local)}</strong>
+            <small>${lostHome > 0.005 ? `≈ ${money(lostHome, home, { digits: lostHome < 10 ? 2 : 0 })} in fees` : "no fees"}</small>
+          </div>
+        </li>`;
+      }).join("");
+  }
+
+  async function initMoney() {
+    const homeSel = $("fxHome");
+    const localSel = $("fxLocal");
+    if (!homeSel) return;
+    const country = await sources.country.catch(() => null);
+    fxState.local = (country && FX_MAPS.byNum[country.id]) || null;
+    fillSelect(homeSel, fxState.home);
+    fillSelect(localSel, fxState.local || "");
+    if (!fxState.local) localSel.selectedIndex = -1;
+
+    homeSel.addEventListener("change", () => {
+      fxState.home = homeSel.value;
+      store.set("packcheck:home-currency", fxState.home);
+      updateFx();
+    });
+    localSel.addEventListener("change", () => {
+      fxState.local = localSel.value;
+      updateFx();
+    });
+    $("fxAmount").addEventListener("input", (e) => {
+      fxState.amount = e.target.value;
+      renderFxOptions();
+    });
+    $("fxOptions").addEventListener("change", (e) => {
+      const k = e.target.dataset.fee;
+      if (!k) return;
+      const v = parseFloat(e.target.value);
+      fxFees[k] = Number.isFinite(v) && v >= 0 ? Math.min(v, 30) : fxFees[k];
+      store.set("packcheck:fx-fees", fxFees);
+      renderFxOptions();
+    });
+    updateFx();
+  }
+
+  /* ======================================================================
      Run
      ====================================================================== */
   renderList();
@@ -664,4 +904,5 @@
   }
 
   analyse();
+  initMoney();
 })();
